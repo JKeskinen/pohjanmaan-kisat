@@ -72,7 +72,7 @@ function setArea(a){area=a;place=null;day='';press();if(view==='map')fly();else 
 AREAS.forEach(([v,t])=>{const b=el('button','',t);b.dataset.v=v;b.onclick=()=>setArea(v);$('area').append(b)});
 $('view').onclick=e=>{const v=e.target.dataset.v;if(v&&v!==view){view=v;day='';draw();if(v==='map'){waves();jump()}}};
 const go=n=>{month=months[months.indexOf(month)+n];place=null;day='';draw()};$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
-let w0=0;const ro=new ResizeObserver(()=>{const w=$('map').clientWidth;if(w&&w!==w0){w0=w;waves();jump()}});
+let size='';const ro=new ResizeObserver(()=>{const w=map.clientWidth,n=w+'x'+map.clientHeight;if(w&&n!==size){size=n;waves();jump()}});
 setArea('');ro.observe($('map'));
 
 // Kisat: botti vie ne Metrixistä taulukkoon joka yö, ja taulukon skripti antaa ne ilman avainta.
