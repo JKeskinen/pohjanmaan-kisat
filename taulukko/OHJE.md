@@ -23,7 +23,16 @@ Skripti luo kalenterin "Pohjanmaan kisavaraukset" ja kirjoittaa lomakkeen linkin
 2. Suorita käyttäjänä: **Minä**. Käyttöoikeus: **Kaikki** (ei "Kaikki, joilla on Google-tili").
 3. Paina **Ota käyttöön** ja kopioi verkkosovelluksen osoite, joka päättyy `/exec`. Se tulee tiedostoon `assets/asetukset.js`.
 
-## 4. Kokeilu ja jakaminen
+## 4. Julkinen kalenteri
+
+Etusivu näyttää kaikille koko Suomen PDGA-kisat. LakeusBotti vie ne Metrixistä taulukon **LakeusSiteData** välilehdelle **PdgaKisat**, ja skripti lukee ne sieltä.
+
+1. Tilillä, jolla skripti on asennettu, pitää olla vähintään lukuoikeus taulukkoon LakeusSiteData. Jos se on toisen tilin taulukko, jaa se tälle tilille.
+2. Valitse editorissa funktio **kokeileJulkista** ja paina **Suorita**. Loki näyttää kisojen määrän.
+
+Varaukset, TD-nimet ja lomake eivät näy julkisella puolella. Ne vaativat välilehden **Lomake** linkin.
+
+## 5. Kokeilu ja jakaminen
 
 1. Avaa lomake välilehden **Lomake** linkistä ja tee yksi varaus. Tarkista, että se näkyy taulukossa ja kalenterissa.
 2. Muuta varauksen tilaksi Peruttu. Sen pitää poistua kalenterista. Tyhjennä sitten rivin keltaiset solut.
@@ -36,5 +45,6 @@ Skripti luo kalenterin "Pohjanmaan kisavaraukset" ja kirjoittaa lomakkeen linkin
 - **Linkki on levinnyt:** taulukon valikko **Kisavaraukset > Vaihda lomakkeen linkki**. Vanha linkki lakkaa toimimasta heti.
 - **Kalenteri ei täsmää:** **Kisavaraukset > Päivitä kalenteri**. Käytä tätä sillä tilillä, joka teki asennuksen. Kalenteri päivittyy myös itsestään tunnin välein.
 - **Kalenteri on poistettu vahingossa:** suorita Apps Scriptissä **asenna** uudelleen ja jaa uusi kalenteri.
+- **Sivun osoite muuttuu:** vaihda skriptin alussa oleva `SIVU` ja suorita **asenna**. Linkki välilehdellä Lomake päivittyy, ja avain pysyy samana.
 - **Skripti muuttuu:** liitä uusi koodi ja valitse **Ota käyttöön > Hallinnoi käyttöönottoja > Muokkaa > Uusi versio**. Osoite pysyy samana.
 - **Uusi isompi kisa:** lisää rivi välilehdelle Kisat. Taso on `iso`, `SM-karsinta` tai `alueellinen`.

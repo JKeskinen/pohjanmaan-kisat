@@ -1,24 +1,18 @@
 <!DOCTYPE html>
 <html lang="fi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pohjanmaan kisakalenteri</title>
-<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
-<link rel="icon" href="data:,"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/tyyli.css"><script type="module" src="assets/sivu.js"></script>
+<title>Fribakalenteri: Suomen PDGA-kisat kartalla</title>
+<meta name="description" content="Suomen frisbeegolfin PDGA-kisat kartalla ja kalenterissa. Valitse alue ja kuukausi, ja siirry kisasivulle tai ilmoittautumiseen.">
+<link rel="canonical" href="https://fribakalenteri.fi/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="assets/nasta.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@600;700&family=Lexend:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/kalenteri.css"><script type="module" src="assets/kalenteri.js"></script>
 </head><body>
-<header><div class="w"><div class="top"><h1 id="title"></h1><div class="seg" id="lang" role="group" aria-label="Kieli / Språk"><button data-v="fi">FI</button><button data-v="sv">SV</button></div></div><p id="intro"></p></div></header>
-<div class="bar" id="bar" hidden><div class="w"><div class="seg" id="year" role="group"></div><div class="seg" id="filter" role="group"><button data-v="all"></button><button data-v="free"></button><button data-v="own"></button></div><button class="main" id="new"></button></div></div>
-<main class="w"><div id="list"></div></main>
-<dialog id="dlg" aria-labelledby="ft"><form id="f" novalidate><h2 id="ft" tabindex="-1"></h2><button type="button" class="x" id="close">×</button>
-<label><span data-t="name"></span><input id="name" autocomplete="off" required></label>
-<label class="half"><span data-t="start"></span><input type="date" id="start" required></label>
-<label class="half"><span data-t="end"></span><input type="date" id="end"></label>
-<div class="msg" id="msg" role="status"></div>
-<label class="half"><span data-t="place"></span><input id="place" list="places" autocomplete="off" required><datalist id="places"></datalist></label>
-<label class="half"><span data-t="type"></span><select id="type"></select></label>
-<label class="half"><span data-t="club"></span><input id="club" autocomplete="off"></label>
-<label class="half"><span data-t="td"></span><input id="td" autocomplete="off"></label>
-<fieldset><legend data-t="status"></legend><div class="radios" id="status"></div></fieldset>
-<div class="act"><button class="main" id="save"></button><button type="button" class="ghost" id="cancel"></button></div></form></dialog>
-<div id="toast" role="status" hidden></div>
+<div class="w"><header><div><h1>Fribakalenteri</h1><p>Suomen PDGA-kisat kartalla ja kalenterissa.</p></div>
+<div class="seg" id="view" role="group" aria-label="Näkymä"><button data-v="map">Kartta</button><button data-v="cal">Kalenteri</button></div></header>
+<div class="bar"><div class="seg" id="area" role="group" aria-label="Alue"></div><div class="mon"><button id="prev" aria-label="Edellinen kuukausi">‹</button><h2 id="mt" aria-live="polite"></h2><button id="next" aria-label="Seuraava kuukausi">›</button></div></div>
+<div class="grid"><div class="stage"><div class="map" id="map"><svg id="svg" preserveAspectRatio="xMidYMid slice" role="group" aria-label="Kisat kartalla"></svg><span class="credit">Kartta: Natural Earth</span></div><div class="cal" id="cal" hidden></div></div>
+<section id="sec"><p class="sum" id="sum" tabindex="-1"></p><div id="list"></div></section></div>
+<footer class="foot"><span>Kisat: Disc Golf Metrix</span><a href="varaukset/" id="own" hidden>Seurojen varaukset</a></footer></div>
+<noscript>Kalenteri tarvitsee JavaScriptin.</noscript>
 </body></html>
