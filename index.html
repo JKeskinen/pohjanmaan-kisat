@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="fi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pohjanmaan kisakalenteri</title>
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/tyyli.css"><script type="module" src="assets/sivu.js"></script>
+</head><body>
+<header><div class="w"><div class="top"><h1 id="title"></h1><div class="seg" id="lang" role="group" aria-label="Kieli / Språk"><button data-v="fi">FI</button><button data-v="sv">SV</button></div></div><p id="intro"></p></div></header>
+<div class="bar" id="bar" hidden><div class="w"><div class="seg" id="year" role="group"></div><div class="seg" id="filter" role="group"><button data-v="all"></button><button data-v="free"></button><button data-v="own"></button></div><button class="main" id="new"></button></div></div>
+<main class="w"><div id="list"></div></main>
+<dialog id="dlg" aria-labelledby="ft"><form id="f" novalidate><h2 id="ft" tabindex="-1"></h2><button type="button" class="x" id="close">×</button>
+<label><span data-t="name"></span><input id="name" autocomplete="off" required></label>
+<label class="half"><span data-t="start"></span><input type="date" id="start" required></label>
+<label class="half"><span data-t="end"></span><input type="date" id="end"></label>
+<div class="msg" id="msg" role="status"></div>
+<label class="half"><span data-t="place"></span><input id="place" list="places" autocomplete="off" required><datalist id="places"></datalist></label>
+<label class="half"><span data-t="type"></span><select id="type"></select></label>
+<label class="half"><span data-t="club"></span><input id="club" autocomplete="off"></label>
+<label class="half"><span data-t="td"></span><input id="td" autocomplete="off"></label>
+<fieldset><legend data-t="status"></legend><div class="radios" id="status"></div></fieldset>
+<div class="act"><button class="main" id="save"></button><button type="button" class="ghost" id="cancel"></button></div></form></dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>
