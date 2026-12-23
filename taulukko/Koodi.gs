@@ -1,9 +1,12 @@
 /**
- * Pohjanmaan kisavaraukset: taulukon skripti.
+ * fribakalenteri.fi: taulukon skripti.
+ * Julkinen kalenteri hakee tämän kautta botin viemät PDGA-kisat. Se ei saa varauksia eikä TD-nimiä.
  * Lomake hakee ja tallentaa varaukset tämän kautta. Varaukset viedään myös yksityiseen Google-kalenteriin.
  * Käyttöönotto: suorita kerran funktio asenna ja julkaise skripti verkkosovelluksena (ks. OHJE.md).
  */
-const SIVU = 'https://jkeskinen.github.io/pohjanmaan-kisat/';
+const SIVU = 'https://fribakalenteri.fi/varaukset/';
+const KISATAULUKKO = '1ROJyPW-f68KtHBUGcBgHv9d40qZqeTmGjFeTr7DXTok'; // LakeusSiteData, johon LakeusBotti vie kisat
+const KISAKENTAT = ['metrix_id', 'pvm', 'loppu_pvm', 'kello', 'nimi', 'taso', 'rata', 'paikkakunta', 'maakunta', 'lat', 'lon', 'ilmo_auki', 'ilmo_alkaa', 'ilmo_paattyy'];
 const KALENTERIN_NIMI = 'Pohjanmaan kisavaraukset';
 const VYOHYKE = 'Europe/Helsinki';
 const EKA = 2, VIIMEINEN = 201;                       // varausrivit
@@ -12,13 +15,33 @@ const TILAT = ['suunniteltu', 'haettu', 'hyväksytty', 'peruttu'];
 const TYYPIT = ['PDGA C-tier', 'PDGA C-tier flex', 'PDGA B-tier', 'PDGA A-tier', 'Masters Tour', 'SM-karsinta', 'SM', 'Muu'];
 const TASOT = { 'iso': 'iso', 'SM-karsinta': 'sm', 'alueellinen': 'reg' };
 
-// ---------- Lomakkeen rajapinta
+// ---------- Sivun rajapinta
 
+/** Ilman avainta vain julkiset kisat. Varaukset vain oikealla avaimella. */
 function doGet(e) {
   return vastaa_(function () {
-    tarkistaAvain_(e && e.parameter && e.parameter.k);
+    const k = e && e.parameter && e.parameter.k;
+    if (k === undefined) return { pdga: julkisetKisat_() };
+    tarkistaAvain_(k);
     return tiedot_();
   });
+}
+
+function julkisetKisat_() {
+  const s = SpreadsheetApp.openById(KISATAULUKKO).getSheetByName('PdgaKisat');
+  if (!s) throw virhe_('kisat');
+  const rivit = s.getDataRange().getValues(), otsikot = rivit.shift().map(String);
+  if (otsikot.indexOf('metrix_id') < 0) throw virhe_('kisat');
+  return rivit.filter(function (r) { return String(r[otsikot.indexOf('metrix_id')]); }).map(function (r) {
+    const o = {};
+    KISAKENTAT.forEach(function (n) { const v = r[otsikot.indexOf(n)]; if (v !== '' && v !== undefined) o[n] = String(v); });
+    return o;
+  });
+}
+
+/** Suorita kerran, kun olet liittänyt uuden koodin: antaa luvan kisataulukkoon ja näyttää kisojen määrän lokissa. */
+function kokeileJulkista() {
+  console.log(julkisetKisat_().length + ' PDGA-kisaa');
 }
 
 function doPost(e) {
