@@ -15,19 +15,32 @@ const span=e=>e.s===e.e?`${WD[wd(e.s)]} ${dm(e.s)}`:`${WD[wd(e.s)]}–${WD[wd(e.
 const inMonth=()=>ev.filter(e=>e.s.slice(0,7)<=month&&e.e.slice(0,7)>=month&&(!area||e.a===area));
 
 // Kartta
-const svg=$('svg'),bg=sv('g',{class:'drift'},svg),world=sv('g',{},svg),pins=sv('g',{},svg);
-sv('path',{class:'nb',d:D.nb},world);const glow=sv('path',{class:'glow'},world);
-const regs=D.regs.map(r=>{const p=sv('path',{class:'reg',d:r.d},world);p.onclick=()=>setArea(r.a===area?'':r.a);return{...r,p,b:null}});
-sv('path',{class:'lake',d:D.lakes},world);
-D.areas.forEach(a=>sv('path',{class:'edge',d:a.d},world));
-let cam=null,raf=0,moving=false;
-const box=a=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const r of regs)if(!a||r.a===a){r.b||=r.p.getBBox();const b=r.b;x0=Math.min(x0,b.x);y0=Math.min(y0,b.y);x1=Math.max(x1,b.x+b.width);y1=Math.max(y1,b.y+b.height)}
- const W=$('map').clientWidth,H=$('map').clientHeight,s=Math.min((W-70)/(x1-x0),(H-90)/(y1-y0),5.5);return{x:(x0+x1)/2,y:(y0+y1)/2+8/s,s}};
-function place3(c){cam=c;const W=$('map').clientWidth,H=$('map').clientHeight;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);world.setAttribute('transform',`translate(${W/2} ${H/2}) scale(${c.s}) translate(${-c.x} ${-c.y})`)}
-const px=e=>[(e.x-cam.x)*cam.s+$('map').clientWidth/2,(e.y-cam.y)*cam.s+$('map').clientHeight/2];
-function fly(){cancelAnimationFrame(raf);moving=false;const b=box(area);if(!cam||still){place3(b);drawPins();return}
- const a=cam,t0=performance.now();moving=true;pins.replaceChildren();
- const step=t=>{const k=Math.min(1,(t-t0)/1100),q=k<.5?4*k**3:1-((-2*k+2)**3)/2;place3({x:a.x+(b.x-a.x)*q,y:a.y+(b.y-a.y)*q,s:a.s*(b.s/a.s)**q});k<1?raf=requestAnimationFrame(step):(moving=false,drawPins())};raf=requestAnimationFrame(step)}
+// Kartta on kolmena kerroksena: kaksi tarkkaa (näkyvä ja seuraava alue) ja koko maan pohja. Lennon aikana
+// selain vain siirtää ja suurentaa valmiita kuvia, eikä karttaa piirretä uudelleen joka ruudulla.
+const MS=1100,map=$('map'),pins=$('pins'),bg=sv('g',{},$('waves'));let boxes=null;
+const layers=[0,1,2].map(i=>{const s=sv('svg',{class:'layer'+(i?'':' base'),'aria-hidden':true});pins.before(s);const w=sv('g',{},s);sv('path',{class:'nb',d:D.nb},w);
+ const glow=i&&sv('path',{class:'glow'},w),regs=D.regs.map(r=>{const p=sv('path',{class:'reg',d:r.d},w);p.onclick=()=>setArea(r.a===area?'':r.a);return{a:r.a,p}});
+ sv('path',{class:'lake',d:D.lakes},w);D.areas.forEach(a=>sv('path',{class:'edge',d:a.d},w));return{s,w,glow,regs,cam:null}});
+const[base]=layers;let[,front,back]=layers,cam=null,flight=null,moving=false;
+const box=a=>{boxes||=base.regs.map(r=>r.p.getBBox());let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;base.regs.forEach((r,i)=>{if(!a||r.a===a){const b=boxes[i];x0=Math.min(x0,b.x);y0=Math.min(y0,b.y);x1=Math.max(x1,b.x+b.width);y1=Math.max(y1,b.y+b.height)}});
+ const W=map.clientWidth,H=map.clientHeight,s=Math.min((W-70)/(x1-x0),(H-90)/(y1-y0),5.5);return{x:(x0+x1)/2,y:(y0+y1)/2+8/s,s}};
+function paint(l,c){l.cam=c;l.w.setAttribute('transform',`translate(${map.clientWidth/2} ${map.clientHeight/2}) scale(${c.s}) translate(${-c.x} ${-c.y})`);for(const r of l.regs)r.p.classList.toggle('off',!!area&&r.a!==area);l.glow&&l.glow.setAttribute('d',D.areas.filter(r=>!area||r.a===area).map(r=>r.d).join(''))}
+const px=e=>[(e.x-cam.x)*cam.s+map.clientWidth/2,(e.y-cam.y)*cam.s+map.clientHeight/2];
+const at=(a,b,k)=>{const q=k<.5?4*k**3:1-((-2*k+2)**3)/2;return{x:a.x+(b.x-a.x)*q,y:a.y+(b.y-a.y)*q,s:a.s*(b.s/a.s)**q}};
+const css=(l,c)=>`translate(${(l.cam.x-c.x)*c.s}px,${(l.cam.y-c.y)*c.s}px) scale(${c.s/l.cam.s})`;
+const show=(l,on)=>l.s.classList.toggle('on',on);
+function land(){if(flight){flight.run.forEach(a=>a.cancel());flight=null}moving=false;for(const l of layers){l.s.style.transform='';l.s.style.opacity='';show(l,l===front)}}
+function jump(){land();cam=box(area);paint(front,cam);drawPins()}
+function fly(){if(!cam||still)return jump();
+ // Kesken lennon valittu uusi alue: jatketaan siitä, missä kartta on nyt
+ if(flight){const f=flight,k=f.run.length?Math.min(1,(f.run[0].currentTime||0)/MS):0;cam=at(f.a,f.b,k);if(k<.2)[front,back]=[back,front];land()}
+ const a=cam,b=box(area),f=flight={a,b,run:[]};moving=true;pins.replaceChildren();[front,back]=[back,front];
+ paint(front,b);paint(base,box(''));for(const l of[base,back,front]){l.s.style.transform=css(l,a);show(l,true)}front.s.style.opacity=0;base.s.after(back.s,front.s);
+ // Uudet kerrokset piirretään valmiiksi ennen kuin liike alkaa
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{if(flight!==f)return;const N=40,ks=[...Array(N+1).keys()].map(i=>at(a,b,i/N)),o={duration:MS,fill:'both'};
+  f.run=[base,back,front].map(l=>l.s.animate(ks.map(c=>({transform:css(l,c)})),o));
+  f.run.push(front.s.animate([{opacity:0},{opacity:0,offset:.38},{opacity:1,offset:.75},{opacity:1}],o),back.s.animate([{opacity:1},{opacity:1,offset:.04},{opacity:0,offset:.36},{opacity:0}],o));
+  f.run[0].onfinish=()=>{if(flight!==f)return;cam=b;land();drawPins()}}))}
 function waves(){bg.replaceChildren();const W=$('map').clientWidth,H=$('map').clientHeight;for(let i=0;i<9;i++){let d='';for(let x=0;x<=W+420;x+=20)d+=`${x?'L':'M'}${x} ${(H/8*i+Math.sin(x/400*2*Math.PI+i*.9)*(12+i*2)+Math.sin(x/200*2*Math.PI+i)*6).toFixed(1)}`;sv('path',{class:'wave',d},bg)}}
 function drawPins(){if(moving)return;pins.replaceChildren();const by=new Map();
  for(const e of inMonth())if(e.x&&(!day||e.s<=day&&e.e>=day)){const g=by.get(e.p)||{p:e.p,x:0,y:0,n:0};g.x+=e.x;g.y+=e.y;g.n++;by.set(e.p,g)}
@@ -55,11 +68,11 @@ function drawList(){const list=inMonth().filter(e=>(!place||place.includes(e.p))
  if(!list.length)L.append(el('p','none','Ei PDGA-kisoja tällä alueella tässä kuussa.'))}
 function press(){for(const[i,v]of[['view',view],['area',area]])for(const b of $(i).children)b.setAttribute('aria-pressed',b.dataset.v===v)}
 function draw(){press();$('map').hidden=view!=='map';$('cal').hidden=view!=='cal';if(view==='cal')drawCal();else if(cam)drawPins();drawList()}
-function setArea(a){area=a;place=null;day='';for(const r of regs)r.p.classList.toggle('off',!!a&&r.a!==a);glow.setAttribute('d',D.areas.filter(r=>!a||r.a===a).map(r=>r.d).join(''));press();if(view==='map')fly();else drawCal();drawList()}
+function setArea(a){area=a;place=null;day='';press();if(view==='map')fly();else drawCal();drawList()}
 AREAS.forEach(([v,t])=>{const b=el('button','',t);b.dataset.v=v;b.onclick=()=>setArea(v);$('area').append(b)});
-$('view').onclick=e=>{const v=e.target.dataset.v;if(v&&v!==view){view=v;day='';draw();if(v==='map'){waves();fly()}}};
+$('view').onclick=e=>{const v=e.target.dataset.v;if(v&&v!==view){view=v;day='';draw();if(v==='map'){waves();jump()}}};
 const go=n=>{month=months[months.indexOf(month)+n];place=null;day='';draw()};$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
-let w0=0;const ro=new ResizeObserver(()=>{const w=$('map').clientWidth;if(w&&w!==w0){w0=w;cancelAnimationFrame(raf);moving=false;waves();place3(box(area));drawPins()}});
+let w0=0;const ro=new ResizeObserver(()=>{const w=$('map').clientWidth;if(w&&w!==w0){w0=w;waves();jump()}});
 setArea('');ro.observe($('map'));
 
 // Kisat: botti vie ne Metrixistä taulukkoon joka yö, ja taulukon skripti antaa ne ilman avainta.
